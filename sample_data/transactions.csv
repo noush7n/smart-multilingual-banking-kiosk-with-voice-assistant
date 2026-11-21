@@ -1,0 +1,8 @@
+txn_date,description,type,amount
+2026-10-28,Electricity bill,DR,1850
+2026-11-01,Grocery store,DR,2340.25
+2026-11-03,Interest credit,CR,412.50
+2026-11-05,ATM withdrawal,DR,5000
+2026-11-07,Mobile recharge,DR,299
+2026-11-08,Pension credit,CR,9500
+2026-11-10,Salary credit,CR,18000

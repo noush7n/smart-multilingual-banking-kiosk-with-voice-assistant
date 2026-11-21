@@ -1,28 +1,30 @@
-"""Money helpers. The database stores whole paise; screens show rupees with 2 decimals."""
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+"""Helpers for rupee amounts."""
+from decimal import Decimal, InvalidOperation
+
+MAX_AMOUNT = Decimal("10000000")  # 1 crore, a sanity limit
 
 
-def rupees_to_paise(value):
-    """'1250.50' -> 125050. Raises ValueError if the text is not a valid amount."""
+def parse_amount(value):
+    """Turn 25000, '25,000.50' or '₹ 25000' into a float with 2 decimals.
+    Raises ValueError if it is not a sensible positive amount."""
+    if isinstance(value, bool) or value is None:
+        raise ValueError("bad amount")
     try:
-        amount = Decimal(str(value).replace(",", "").strip())
+        if isinstance(value, (int, float)):
+            number = Decimal(str(value))
+        elif isinstance(value, str):
+            text = value.replace("₹", "").replace("Rs.", "").replace("Rs", "")
+            number = Decimal(text.replace(",", "").strip())
+        else:
+            raise ValueError("bad amount")
     except InvalidOperation:
-        raise ValueError("Invalid amount")
-    return int((amount * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+        raise ValueError("bad amount")
+    if not number.is_finite() or number <= 0 or number > MAX_AMOUNT:
+        raise ValueError("bad amount")
+    return float(number.quantize(Decimal("0.01")))
 
 
-def paise_to_display(paise):
-    """125050 -> '₹1,250.50'  (Indian digit grouping: ₹1,00,000.00)."""
-    sign = "-" if paise < 0 else ""
-    rupees, rest = divmod(abs(int(paise)), 100)
-    digits = str(rupees)
-    if len(digits) > 3:
-        head, tail = digits[:-3], digits[-3:]
-        groups = []
-        while len(head) > 2:
-            groups.insert(0, head[-2:])
-            head = head[:-2]
-        if head:
-            groups.insert(0, head)
-        digits = ",".join(groups + [tail])
-    return f"{sign}₹{digits}.{rest:02d}"
+def tidy(value):
+    """18000.0 -> 18000 (whole numbers look cleaner in JSON), 12450.75 stays."""
+    value = round(float(value), 2)
+    return int(value) if value.is_integer() else value

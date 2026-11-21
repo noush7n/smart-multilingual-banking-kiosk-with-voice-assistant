@@ -1,38 +1,42 @@
-PRAGMA foreign_keys = ON;
+PRAGMA foreign_keys = OFF;
 
+DROP TABLE IF EXISTS print_jobs;
+DROP TABLE IF EXISTS kyc_records;
 DROP TABLE IF EXISTS cheque_deposits;
 DROP TABLE IF EXISTS transactions;
 DROP TABLE IF EXISTS demo_issuers;
 DROP TABLE IF EXISTS admin;
 DROP TABLE IF EXISTS accounts;
 
+PRAGMA foreign_keys = ON;
+
 CREATE TABLE accounts (
     id                   INTEGER PRIMARY KEY AUTOINCREMENT,
     account_number       TEXT NOT NULL UNIQUE,
     holder_name          TEXT NOT NULL,
-    account_type         TEXT NOT NULL CHECK (account_type IN ('Savings', 'Current')),
-    balance_paise        INTEGER NOT NULL DEFAULT 0 CHECK (balance_paise >= 0),
+    type                 TEXT NOT NULL,
+    ifsc_code            TEXT NOT NULL,
+    branch_name          TEXT NOT NULL,
+    opened_on            TEXT NOT NULL,
+    mobile_number        TEXT NOT NULL,
+    nominee_name         TEXT NOT NULL,
+    kyc_status           TEXT NOT NULL DEFAULT 'NOT_DONE' CHECK (kyc_status IN ('DONE', 'NOT_DONE')),
+    kyc_updated_on       TEXT,
     pin_hash             TEXT NOT NULL,
-    failed_attempts      INTEGER NOT NULL DEFAULT 0,
-    locked_until         TEXT,
-    passbook_last_txn_id INTEGER NOT NULL DEFAULT 0,
-    is_active            INTEGER NOT NULL DEFAULT 1,
-    created_at           TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+    balance_paise        INTEGER NOT NULL DEFAULT 0,
+    passbook_last_txn_id INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE transactions (
     id                  INTEGER PRIMARY KEY AUTOINCREMENT,
     reference_no        TEXT NOT NULL UNIQUE,
-    account_id          INTEGER NOT NULL,
+    account_id          INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     txn_date            TEXT NOT NULL,
     txn_type            TEXT NOT NULL CHECK (txn_type IN ('CREDIT', 'DEBIT')),
     channel             TEXT NOT NULL,
     description         TEXT NOT NULL,
     amount_paise        INTEGER NOT NULL CHECK (amount_paise > 0),
-    balance_after_paise INTEGER NOT NULL CHECK (balance_after_paise >= 0),
-    status              TEXT NOT NULL DEFAULT 'COMPLETED' CHECK (status IN ('COMPLETED')),
-    created_at          TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
-    FOREIGN KEY (account_id) REFERENCES accounts (id)
+    balance_after_paise INTEGER NOT NULL
 );
 
 CREATE TABLE demo_issuers (
@@ -41,32 +45,37 @@ CREATE TABLE demo_issuers (
     issuer_name       TEXT NOT NULL
 );
 
-CREATE TABLE cheque_deposits (
-    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
-    reference_no       TEXT NOT NULL UNIQUE,
-    account_id         INTEGER NOT NULL,
-    transaction_id     INTEGER,
-    cheque_number      TEXT,
-    cheque_date        TEXT,
-    issuer_account_no  TEXT,
-    payee_name         TEXT,
-    amount_paise       INTEGER CHECK (amount_paise IS NULL OR amount_paise >= 0),
-    image_filename     TEXT,
-    ocr_raw_text       TEXT,
-    was_edited_by_user INTEGER NOT NULL DEFAULT 0,
-    status             TEXT NOT NULL CHECK (status IN ('APPROVED_SIMULATED', 'REJECTED_SIMULATED')),
-    rejection_reasons  TEXT,
-    created_at         TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
-    FOREIGN KEY (account_id) REFERENCES accounts (id),
-    FOREIGN KEY (transaction_id) REFERENCES transactions (id)
-);
-
 CREATE TABLE admin (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     username      TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
-    created_at    TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+    password_hash TEXT NOT NULL
 );
 
-CREATE INDEX idx_txn_account_date ON transactions (account_id, txn_date);
-CREATE INDEX idx_cheque_account ON cheque_deposits (account_id);
+CREATE TABLE cheque_deposits (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    account_id  INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    cheque_no   TEXT NOT NULL UNIQUE,
+    amount      REAL NOT NULL CHECK (amount > 0),
+    cheque_date TEXT NOT NULL,
+    status      TEXT NOT NULL DEFAULT 'pending',
+    created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE kyc_records (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    doc_type   TEXT NOT NULL CHECK (doc_type IN ('aadhaar', 'pan')),
+    name       TEXT NOT NULL,
+    id_masked  TEXT NOT NULL,
+    dob        TEXT NOT NULL,
+    status     TEXT NOT NULL DEFAULT 'submitted',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE print_jobs (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    job_type   TEXT NOT NULL CHECK (job_type IN ('passbook', 'statement')),
+    status     TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

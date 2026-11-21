@@ -11,14 +11,89 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DB_PATH = BASE_DIR / "database" / "kiosk.db"
 SCHEMA_PATH = BASE_DIR / "database" / "schema.sql"
 
-# (account_number, holder_name, account_type, pin, monthly_salary_paise, random_seed)
+# Demo bank branch details
+BRANCHES = {
+    "Ujjain": {
+        "ifsc": "SMBK0000101",
+        "branch_name": "Ujjain Branch"
+    },
+    "Dewas": {
+        "ifsc": "SMBK0000102",
+        "branch_name": "Dewas Branch"
+    }
+}
+
+# ---------------------------------------------------------------------------
+# The 4 account holders. Edit details here, then run this file again.
+# rent_paise = monthly rent paid by that customer; salary_paise = monthly salary.
+# ---------------------------------------------------------------------------
 ACCOUNTS = [
-    ("301245670011", "Ananya Sharma", "Savings", "1234", 5500000, 1),
-    ("301245670022", "Rajesh Verma", "Savings", "4321", 4200000, 2),
-    ("301245670033", "Meera Iyer", "Current", "2580", 7800000, 3),
+    dict(
+        number="301245670011",
+        name="Arisha Ali",
+        type="Savings",
+        pin="1234",
+        salary_paise=5500000,
+        rent_paise=1200000,
+        seed=1,
+        opened="2021-06-15",
+        mobile="9812300011",
+        nominee="Mrs. Seema Ali",
+        kyc="DONE",
+        kyc_on="2025-03-14",
+        branch="Ujjain"
+    ),
+
+    dict(
+        number="301245670022",
+        name="Noushin Shaikh",
+        type="Savings",
+        pin="4321",
+        salary_paise=4200000,
+        rent_paise=900000,
+        seed=2,
+        opened="2020-02-10",
+        mobile="9812300022",
+        nominee="Mr. Yunus Shaikh",
+        kyc="DONE",
+        kyc_on="2025-08-02",
+        branch="Dewas"
+    ),
+
+    dict(
+        number="301245670033",
+        name="Prince Yadav",
+        type="Savings",
+        pin="2580",
+        salary_paise=3800000,
+        rent_paise=800000,
+        seed=3,
+        opened="2023-09-01",
+        mobile="9812300033",
+        nominee="Mr. Ramesh Yadav",
+        kyc="NOT_DONE",
+        kyc_on=None,
+        branch="Dewas"
+    ),
+
+    dict(
+        number="301245670044",
+        name="Mohammed Jaki",
+        type="Current",
+        pin="1357",
+        salary_paise=7800000,
+        rent_paise=1500000,
+        seed=4,
+        opened="2019-11-25",
+        mobile="9812300044",
+        nominee="Moiuddin Nagori",
+        kyc="DONE",
+        kyc_on="2026-11-20",
+        branch="Ujjain"
+    ),
 ]
 
-# People who "write" cheques (used to check a cheque is genuine)
+# People who "write" cheques (used by the cheque module to check a cheque is genuine)
 ISSUERS = [
     ("501100200301", "Sunrise Traders"),
     ("501100200302", "Kavita Joshi"),
@@ -26,39 +101,55 @@ ISSUERS = [
     ("501100200304", "Arjun Nair"),
 ]
 
-# (channel, description, (min_paise, max_paise))
-DEBITS = [
-    ("UPI", "UPI payment - Grocery Mart", (30000, 250000)),
-    ("UPI", "UPI payment - Fuel Station", (100000, 300000)),
-    ("ATM", "ATM cash withdrawal", (200000, 1000000)),
-    ("BILL", "Electricity bill payment", (80000, 350000)),
-    ("BILL", "Mobile recharge", (24900, 99900)),
-    ("POS", "Card payment - City Mall", (150000, 600000)),
-    ("NEFT", "Rent transfer", (800000, 1200000)),
-]
-CREDITS = [
-    ("UPI", "UPI received from friend", (50000, 300000)),
-    ("INTEREST", "Interest credit", (10000, 60000)),
-    ("NEFT", "Refund received", (20000, 150000)),
-]
-
 OPENING_BALANCE = 2500000  # Rs 25,000.00 in paise
 
+PEOPLE = ["Ramesh Kumar", "Sunita Patel", "Vikas Jain", "Pooja Mehta",
+          "Anil Sharma", "Neha Gupta", "Rohit Verma", "Divya Iyer"]
 
-def build_events(rng, salary, now):
+# (channel, description with {p} for a person's name, (min_paise, max_paise))
+DEBITS = [
+    ("UPI", "UPI/Sent to {p}", (50000, 400000)),
+    ("UPI", "UPI/Paid to Big Bazaar", (80000, 350000)),
+    ("UPI", "UPI/Paid to Indian Oil Fuel Station", (100000, 300000)),
+    ("UPI", "UPI/Paid to Zomato", (25000, 120000)),
+    ("ATM", "ATM/Cash withdrawal - Vijay Nagar, Indore", (200000, 1000000)),
+    ("BILL", "BILL/Electricity bill - MPPKVVCL", (80000, 350000)),
+    ("BILL", "BILL/Mobile recharge - Jio", (24900, 99900)),
+    ("POS", "POS/Card purchase - Treasure Island Mall", (150000, 600000)),
+    ("IMPS", "IMPS/Sent to {p}", (100000, 500000)),
+]
+CREDITS = [
+    ("UPI", "UPI/Received from {p}", (50000, 300000)),
+    ("IMPS", "IMPS/Received from {p}", (100000, 400000)),
+    ("INTEREST", "Interest credit - Savings account", (10000, 60000)),
+    ("NEFT", "NEFT/Refund - Amazon", (20000, 150000)),
+]
+
+
+def build_events(rng, salary, rent, now):
+    """Returns a time-ordered list of (when, kind, channel, description, amount_paise)."""
     events = []
+
+    # Salary and rent every month (about 85, 55 and 25 days ago = 3 months of history)
     for days_ago in (85, 55, 25):
-        events.append((now - timedelta(days=days_ago), "CREDIT", "SALARY", "Salary credit", salary))
-    for _ in range(14):
-        when = now - timedelta(days=rng.randint(1, 80), hours=rng.randint(0, 10))
-        if rng.random() < 0.8:
-            kind = "DEBIT"
-            channel, desc, (low, high) = rng.choice(DEBITS)
+        when = (now - timedelta(days=days_ago)).replace(hour=10, minute=15, second=0)
+        events.append((when, "CREDIT", "NEFT", "NEFT/Salary credit - Monthly salary", salary))
+    for days_ago in (82, 52, 22):
+        when = (now - timedelta(days=days_ago)).replace(hour=18, minute=40, second=0)
+        events.append((when, "DEBIT", "NEFT", "NEFT/Sent to Landlord - House rent", rent))
+
+    # Everyday transactions spread across the last 80 days
+    for _ in range(24):
+        when = now - timedelta(days=rng.randint(1, 80), hours=rng.randint(0, 10),
+                               minutes=rng.randint(0, 59))
+        if rng.random() < 0.78:
+            kind, (channel, text, (low, high)) = "DEBIT", rng.choice(DEBITS)
         else:
-            kind = "CREDIT"
-            channel, desc, (low, high) = rng.choice(CREDITS)
+            kind, (channel, text, (low, high)) = "CREDIT", rng.choice(CREDITS)
+        description = text.format(p=rng.choice(PEOPLE))
         amount = rng.randint(low // 100, high // 100) * 100  # whole rupees
-        events.append((when, kind, channel, desc, amount))
+        events.append((when, kind, channel, description, amount))
+
     events.sort(key=lambda e: e[0])
     return events
 
@@ -71,17 +162,50 @@ def main():
     now = datetime.now()
     counter = 0
 
-    for number, name, acc_type, pin, salary, seed in ACCOUNTS:
-        cur = db.execute(
-            "INSERT INTO accounts (account_number, holder_name, account_type, pin_hash) "
-            "VALUES (?, ?, ?, ?)",
-            (number, name, acc_type, generate_password_hash(pin)),
+     for acc in ACCOUNTS:
+
+    # Get the correct branch details for this account
+    branch_details = BRANCHES[acc["branch"]]
+
+    cur = db.execute(
+        """
+        INSERT INTO accounts (
+            account_number,
+            holder_name,
+            account_type,
+            ifsc_code,
+            branch_name,
+            opened_on,
+            mobile_number,
+            nominee_name,
+            kyc_status,
+            kyc_updated_on,
+            pin_hash
         )
-        account_id = cur.lastrowid
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            acc["number"],
+            acc["name"],
+            acc["type"],
+            branch_details["ifsc"],
+            branch_details["branch_name"],
+            acc["opened"],
+            acc["mobile"],
+            acc["nominee"],
+            acc["kyc"],
+            acc["kyc_on"],
+            generate_password_hash(acc["pin"])
+        )
+    )
+
+    account_id = cur.lastrowid
         balance = OPENING_BALANCE
         txn_ids = []
 
-        for when, kind, channel, desc, amount in build_events(random.Random(seed), salary, now):
+        events = build_events(random.Random(acc["seed"]), acc["salary_paise"],
+                              acc["rent_paise"], now)
+        for when, kind, channel, desc, amount in events:
             if kind == "DEBIT" and amount > balance:
                 continue  # never let the balance go negative
             balance += amount if kind == "CREDIT" else -amount
@@ -103,7 +227,8 @@ def main():
             (balance, last_printed, account_id),
         )
 
-    db.executemany("INSERT INTO demo_issuers (issuer_account_no, issuer_name) VALUES (?, ?)", ISSUERS)
+    db.executemany(
+        "INSERT INTO demo_issuers (issuer_account_no, issuer_name) VALUES (?, ?)", ISSUERS)
     db.execute(
         "INSERT INTO admin (username, password_hash) VALUES (?, ?)",
         ("admin", generate_password_hash("admin123")),
@@ -112,7 +237,8 @@ def main():
     db.close()
 
     print("Database created:", DB_PATH)
-    print("Accounts: 3  | Account PINs: 1234, 4321, 2580  | Admin login: admin / admin123")
+    print("Accounts: 4 | PINs: 1234 (Arisha), 4321 (Noushin), 2580 (Prince), 1357 (Jaki)")
+    print("Admin login: admin / admin123")
 
 
 if __name__ == "__main__":

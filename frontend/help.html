@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Help &amp; Guide | Smart Bank Kiosk</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;700;800&family=Noto+Sans+Devanagari:wght@500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --ink: #2b2140;
+            --plum: #46395f;
+            --plum2: #574874;
+            --edge: #7d6ca0;
+            --paper: #f5f2f9;
+            --sand: #e9ddbf;
+            --amber: #c98a1e;
+            --soft: #d3c9e3;
+            --c: #e3c25a;
+            --cd: #b8972f;
+            --gap: clamp(.6rem, 1.8vh, 1.15rem);
+            --r: clamp(18px, 3vh, 28px);
+        }
+
+        body.yellow {
+            --c: #e3c25a;
+            --cd: #b8972f;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Atkinson Hyperlegible", "Noto Sans Devanagari", "Segoe UI", sans-serif;
+            color: var(--ink);
+            background-color: var(--paper);
+            background-image: radial-gradient(#d8cfe6 1.4px, transparent 1.4px);
+            background-size: 26px 26px;
+            user-select: none;
+            touch-action: manipulation;
+            font-size: clamp(1.02rem, 2.3vh, 1.28rem);
+        }
+
+        html[lang="hi"] body {
+            line-height: 1.45;
+        }
+
+        .display {
+            font-family: "Baloo 2", "Noto Sans Devanagari", sans-serif;
+        }
+
+        :focus-visible {
+            outline: 5px solid var(--amber);
+            outline-offset: 3px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .shell {
+            height: 100dvh;
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr);
+        }
+
+        /* ---------- top bar ---------- */
+        .bar {
+            background: var(--plum);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: clamp(.45rem, 1.4vh, .85rem) clamp(1rem, 2vw, 2rem);
+        }
+
+        .btn-home {
+            min-height: clamp(50px, 7.5vh, 64px);
+            padding: 0 1.35rem;
+            border-radius: 20px;
+            background: var(--sand);
+            color: var(--ink);
+            font-weight: 700;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            text-decoration: none;
+            border: 3px solid transparent;
+        }
+
+        .btn-home:hover {
+            background: #f3e9cd;
+            color: var(--ink);
+        }
+
+        .title {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            font-size: clamp(1.25rem, 3.4vh, 2rem);
+            font-weight: 700;
+            margin: 0;
+            min-width: 0;
+        }
+
+        .swatch {
+            flex: none;
+            width: 1.1em;
+            height: 1.1em;
+            border-radius: 50%;
+            background: var(--c);
+            border: 3px solid #fff;
+        }
+
+        .lang {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 24px;
+            background: rgba(20, 12, 36, .35);
+            border: 2px solid var(--edge);
+        }
+
+        .lang .btn {
+            min-height: clamp(44px, 7vh, 56px);
+            min-width: 96px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            border: 0;
+            color: #fff;
+            background: transparent;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lang .btn-check:checked+.btn {
+            background: #fff;
+            color: var(--ink);
+        }
+
+        /* ---------- layout ---------- */
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(280px, 3fr) 8fr;
+            gap: var(--gap);
+            padding: var(--gap) clamp(1rem, 2vw, 2rem);
+            min-height: 0;
+        }
+
+        .work {
+            display: flex;
+            flex-direction: column;
+            gap: var(--gap);
+            min-height: 0;
+        }
+
+        /* ---------- voice guide ---------- */
+        .guide {
+            position: relative;
+            overflow: hidden;
+            min-height: 0;
+            background: var(--plum);
+            color: #fff;
+            border-radius: var(--r);
+            padding: var(--gap);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(.75rem, 2.2vh, 1.4rem);
+        }
+
+        .orb-wrap {
+            position: relative;
+            width: clamp(96px, 21vh, 180px);
+            aspect-ratio: 1;
+            display: grid;
+            place-items: center;
+            flex: none;
+        }
+
+        .orb-wave {
+            position: absolute;
+            inset: 6%;
+            border-radius: 50%;
+            border: 3px solid rgba(233, 221, 191, .6);
+            opacity: 0;
+        }
+
+        .is-speaking .orb-wave {
+            animation: wave 2.4s ease-out infinite;
+        }
+
+        .orb-wave.w2 {
+            animation-delay: .8s;
+        }
+
+        .orb-wave.w3 {
+            animation-delay: 1.6s;
+        }
+
+        @keyframes wave {
+            0% {
+                transform: scale(1);
+                opacity: .75;
+            }
+
+            100% {
+                transform: scale(1.6);
+                opacity: 0;
+            }
+        }
+
+        .orb {
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            background: var(--sand);
+            box-shadow: 0 0 0 clamp(6px, 1.3vh, 12px) rgba(233, 221, 191, .22), 0 18px 40px rgba(20, 12, 36, .4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5%;
+        }
+
+        .bar-eq {
+            width: 7.5%;
+            height: var(--h);
+            border-radius: 99px;
+            background: var(--plum);
+        }
+
+        .is-speaking .bar-eq {
+            animation: eq .9s ease-in-out infinite;
+            animation-delay: var(--d);
+        }
+
+        @keyframes eq {
+            0%, 100% {
+                transform: scaleY(.45);
+            }
+
+            50% {
+                transform: scaleY(1.15);
+            }
+        }
+
+        .caption {
+            position: relative;
+            width: 100%;
+            margin: 0;
+            min-height: 3.4em;
+            background: var(--plum2);
+            border: 2px solid var(--edge);
+            border-radius: 22px;
+            padding: clamp(.5rem, 1.5vh, .85rem) .9rem;
+            font-size: clamp(1rem, 2.3vh, 1.25rem);
+            line-height: 1.32;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .caption::before {
+            content: "";
+            position: absolute;
+            top: -11px;
+            left: calc(50% - 10px);
+            width: 18px;
+            height: 18px;
+            background: var(--plum2);
+            border-left: 2px solid var(--edge);
+            border-top: 2px solid var(--edge);
+            transform: rotate(45deg);
+        }
+
+        .btn-hear {
+            min-height: clamp(50px, 7.5vh, 64px);
+            width: 100%;
+            border-radius: 20px;
+            border: 4px solid transparent;
+            background: var(--sand);
+            color: var(--ink);
+            font-weight: 700;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .is-speaking .btn-hear {
+            border-color: var(--amber);
+        }
+
+        /* ---------- help stage ---------- */
+        .stage.help {
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+            background: #fff;
+            border: 3px solid #d8cfe6;
+            border-radius: var(--r);
+            padding: clamp(.75rem, 2vh, 1.35rem);
+            display: grid;
+            grid-template-columns: minmax(270px, 4.2fr) 6fr;
+            gap: var(--gap);
+        }
+
+        .topics {
+            display: grid;
+            grid-template-rows: repeat(7, minmax(0, 1fr));
+            gap: clamp(.32rem, .9vh, .55rem);
+            min-height: 0;
+        }
+
+        .topic {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            text-align: left;
+            border-radius: 18px;
+            border: 4px solid transparent;
+            background: var(--c);
+            color: var(--ink);
+            box-shadow: 0 4px 0 var(--cd);
+            padding: 0 .85rem;
+            font-weight: 700;
+            font-size: clamp(.98rem, 2.2vh, 1.25rem);
+            line-height: 1.15;
+            min-height: 0;
+            cursor: pointer;
+            transition: transform .1s, box-shadow .1s, background .15s;
+        }
+
+        .topic:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--cd);
+        }
+
+        .topic .num {
+            flex: none;
+            width: 1.85em;
+            height: 1.85em;
+            border-radius: 50%;
+            background: var(--ink);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 1em;
+        }
+
+        .topic .t-label {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .topic.on {
+            border-color: var(--ink);
+            background: #efd574;
+        }
+
+        .topic.spot {
+            outline: 5px solid var(--ink);
+            outline-offset: 2px;
+        }
+
+        .detail {
+            background: #fbf6e3;
+            border: 2px solid #ecd996;
+            border-radius: 22px;
+            padding: clamp(.85rem, 2.2vh, 1.5rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: clamp(.55rem, 1.5vh, 1rem);
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        .detail-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .75rem;
+        }
+
+        .detail h2 {
+            font-size: clamp(1.35rem, 3.5vh, 2.05rem);
+            font-weight: 700;
+            margin: 0;
+            line-height: 1.15;
+        }
+
+        .badge-step {
+            flex: none;
+            background: var(--c);
+            color: var(--ink);
+            border: 2px solid var(--cd);
+            border-radius: 999px;
+            padding: .2rem .75rem;
+            font-size: .95rem;
+            font-weight: 700;
+        }
+
+        .detail ol {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: clamp(.45rem, 1.2vh, .8rem);
+        }
+
+        .detail li {
+            display: flex;
+            gap: .75rem;
+            align-items: center;
+            font-size: clamp(1.05rem, 2.5vh, 1.38rem);
+            line-height: 1.3;
+            border-radius: 14px;
+            padding: .35rem .5rem;
+            transition: background .15s;
+        }
+
+        .detail li b {
+            flex: none;
+            width: 1.8em;
+            height: 1.8em;
+            border-radius: 50%;
+            background: var(--c);
+            color: var(--ink);
+            display: grid;
+            place-items: center;
+            font-size: .9em;
+            border: 2px solid var(--cd);
+        }
+
+        .detail li.now {
+            background: #f2dc84;
+            font-weight: 700;
+        }
+
+        /* ---------- bottom actions ---------- */
+        .actions {
+            display: flex;
+            gap: var(--gap);
+        }
+
+        .btn-k {
+            flex: 1;
+            min-height: clamp(54px, 8.5vh, 72px);
+            border-radius: 20px;
+            font-size: clamp(1.1rem, 2.5vh, 1.4rem);
+            font-weight: 700;
+            border: 4px solid transparent;
+            color: var(--ink);
+            background: var(--c);
+            box-shadow: 0 5px 0 var(--cd);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem;
+            cursor: pointer;
+        }
+
+        .btn-k:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 var(--cd);
+        }
+
+        .btn-k.ghost {
+            background: #fff;
+            color: var(--ink);
+            border-color: var(--ink);
+            box-shadow: 0 5px 0 #cfc4e0;
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto minmax(0, 1fr);
+            }
+
+            .guide {
+                flex-direction: row;
+                padding: .65rem;
+                gap: .75rem;
+            }
+
+            .orb-wrap {
+                width: 72px;
+            }
+
+            .caption {
+                text-align: left;
+                justify-content: flex-start;
+                min-height: 0;
+                font-size: 1.02rem;
+            }
+
+            .caption::before,
+            .btn-hear {
+                display: none;
+            }
+
+            .stage.help {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto minmax(0, 1fr);
+            }
+
+            .topics {
+                grid-template-rows: none;
+                grid-auto-rows: 46px;
+                overflow-y: auto;
+            }
+        }
+    </style>
+</head>
+
+<body class="yellow">
+    <div class="shell">
+        <header class="bar">
+            <a class="btn-home" href="index.html">&#8962; <span data-ui="home">Home</span></a>
+            <h1 class="title display"><span class="swatch"></span><span id="pageTitle">Help &amp; Guide</span></h1>
+            <div class="lang" role="group" aria-label="Language / भाषा">
+                <input type="radio" class="btn-check" name="lang" id="langEn" autocomplete="off" checked>
+                <label class="btn" for="langEn">English</label>
+                <input type="radio" class="btn-check" name="lang" id="langHi" autocomplete="off">
+                <label class="btn" for="langHi" lang="hi">हिन्दी</label>
+            </div>
+        </header>
+
+        <div class="layout">
+            <aside class="guide" aria-live="polite">
+                <div class="orb-wrap" aria-hidden="true">
+                    <span class="orb-wave"></span><span class="orb-wave w2"></span><span class="orb-wave w3"></span>
+                    <div class="orb">
+                        <span class="bar-eq" style="--h:26%;--d:0s"></span>
+                        <span class="bar-eq" style="--h:46%;--d:.15s"></span>
+                        <span class="bar-eq" style="--h:66%;--d:.3s"></span>
+                        <span class="bar-eq" style="--h:46%;--d:.45s"></span>
+                        <span class="bar-eq" style="--h:26%;--d:.6s"></span>
+                    </div>
+                </div>
+                <p class="caption"><span id="capText"></span></p>
+                <button type="button" class="btn-hear" id="hearBtn">&#128266; <span data-ui="hear">Hear again</span></button>
+            </aside>
+
+            <main class="work">
+                <section class="stage help" id="stage">
+                    <div class="topics" id="topics" role="tablist" aria-label="Help topics"></div>
+                    <div class="detail" id="detail" aria-live="polite"></div>
+                </section>
+                <div class="actions" id="actions">
+                    <button type="button" class="btn-k ghost" id="prevBtn">&#8592; <span data-ui="prev">Previous topic</span></button>
+                    <button type="button" class="btn-k" id="nextBtn"><span data-ui="next">Next topic</span> &#8594;</button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            "use strict";
+            const $ = (id) => document.getElementById(id);
+            const ls = {
+                get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+            };
+
+            const LOCALE = { en: "en-IN", hi: "hi-IN" };
+            const UI = {
+                en: {
+                    home: "Home",
+                    hear: "Hear again",
+                    prev: "Previous topic",
+                    next: "Next topic",
+                    idle: "Press the button for what you need help with, or touch options 1 to 7.",
+                    bye: "No activity. Going back to the home page.",
+                    stepsCount: (n) => `${n} steps`,
+                    introPrompt: "Press the button for whatever you need help with. Here are all the options:",
+                    optionPrefix: (n, title) => `Option ${n}: ${title}.`
+                },
+                hi: {
+                    home: "होम",
+                    hear: "फिर से सुनें",
+                    prev: "पिछला विषय",
+                    next: "अगला विषय",
+                    idle: "जिस चीज़ में मदद चाहिए उसका बटन दबाएँ, या 1 से 7 तक विकल्प छुएँ।",
+                    bye: "कोई गतिविधि नहीं हुई। होम पेज पर लौट रहे हैं।",
+                    stepsCount: (n) => `${n} कदम`,
+                    introPrompt: "जिस चीज़ में मदद चाहिए उसका बटन दबाएँ। यहाँ सभी विकल्प हैं:",
+                    optionPrefix: (n, title) => `विकल्प ${n}: ${title}।`
+                }
+            };
+
+            const TOPICS = [
+                {
+                    key: "how",
+                    t: { en: "How to use this kiosk", hi: "कियोस्क कैसे चलाएँ" },
+                    lines: [
+                        { en: "Listen to the voice guide. It speaks the heading and all steps.", hi: "आवाज़ सहायक को सुनें। यह शीर्षक और सभी कदम बोलता है।" },
+                        { en: "Touch the button of the colour you hear.", hi: "जो रंग सुनाई दे, उस रंग का बटन छुएँ।" },
+                        { en: "Follow the steps shown on the screen.", hi: "स्क्रीन पर दिखे कदमों का पालन करें।" },
+                        { en: "Press Home to start again.", hi: "दोबारा शुरू करने के लिए होम दबाएँ।" }
+                    ]
+                },
+                {
+                    key: "services",
+                    t: { en: "What can I do here?", hi: "यहाँ मैं क्या कर सकता हूँ?" },
+                    lines: [
+                        { en: "Print your passbook with the blue button.", hi: "नीले बटन से पासबुक छपवाएँ।" },
+                        { en: "See your balance with the green button.", hi: "हरे बटन से बैलेंस देखें।" },
+                        { en: "Deposit a cheque with the orange button.", hi: "नारंगी बटन से चेक जमा करें।" },
+                        { en: "Scan Aadhaar or PAN with the pink button. This kiosk does not give cash.", hi: "गुलाबी बटन से आधार या पैन स्कैन करें। यह कियोस्क नकद नहीं देता।" }
+                    ]
+                },
+                {
+                    key: "stuck",
+                    t: { en: "Passbook is stuck", hi: "पासबुक अटक गई" },
+                    lines: [
+                        { en: "Do not pull the passbook hard.", hi: "पासबुक को ज़ोर से न खींचें।" },
+                        { en: "Wait for one minute.", hi: "एक मिनट प्रतीक्षा करें।" },
+                        { en: "If it stays stuck, ask the bank staff for help.", hi: "अटकी रहे तो बैंक कर्मचारी से मदद माँगें।" }
+                    ]
+                },
+                {
+                    key: "kyc",
+                    t: { en: "How to update KYC", hi: "केवाईसी अपडेट कैसे करें" },
+                    lines: [
+                        { en: "Tap the pink Scan Documents button.", hi: "गुलाबी स्कैन दस्तावेज़ बटन दबाएँ।" },
+                        { en: "Choose Aadhaar card or PAN card and scan clearly.", hi: "आधार कार्ड या पैन कार्ड चुनें और साफ़ स्कैन करें।" },
+                        { en: "Check your name and masked ID number, then tap Yes, update KYC.", hi: "अपना नाम और छिपा हुआ आईडी नंबर जाँचें, फिर हाँ, केवाईसी अपडेट करें दबाएँ।" }
+                    ]
+                },
+                {
+                    key: "cheque",
+                    t: { en: "How to deposit a cheque", hi: "चेक जमा कैसे करें" },
+                    lines: [
+                        { en: "Tap the orange Deposit Cheque button.", hi: "नारंगी रंग का 'चेक जमा करें' बटन दबाएँ।" },
+                        { en: "Keep your cheque flat and clear when scanning.", hi: "स्कैन करते समय चेक को सीधा और साफ़ रखें।" },
+                        { en: "Confirm the details and collect your slip.", hi: "विवरण जाँचें और अपनी रसीद ले लें।" }
+                    ]
+                },
+                {
+                    key: "lang",
+                    t: { en: "Change language", hi: "भाषा बदलें" },
+                    lines: [
+                        { en: "Touch English or Hindi at the top right of the screen.", hi: "स्क्रीन के ऊपर दाईं ओर English या हिन्दी छुएँ।" },
+                        { en: "The voice and the screen change together.", hi: "आवाज़ और स्क्रीन दोनों साथ बदलते हैं।" }
+                    ]
+                },
+                {
+                    key: "staff",
+                    t: { en: "I need bank staff", hi: "बैंक कर्मचारी की मदद चाहिए" },
+                    lines: [
+                        { en: "Walk to the bank counter and ask for help.", hi: "बैंक काउंटर पर जाकर मदद माँगें।" },
+                        { en: "Do not leave your passbook or documents on the kiosk.", hi: "अपनी पासबुक या दस्तावेज़ कियोस्क पर न छोड़ें।" }
+                    ]
+                }
+            ];
+
+            const synth = window.speechSynthesis || null;
+            let voices = [];
+            let userInteracted = false;
+            let pendingAutoPlay = true;
+
+            if (synth) {
+                voices = synth.getVoices();
+                synth.onvoiceschanged = () => { voices = synth.getVoices(); };
+            }
+
+            const state = {
+                lang: ls.get("kioskLang") === "hi" ? "hi" : "en",
+                selectedIdx: 0,
+                activeStep: -1,
+                token: 0,
+                lastPayload: null
+            };
+
+            const tr = (obj) => (obj && typeof obj === "object" && state.lang in obj ? obj[state.lang] : obj);
+
+            function pickVoice() {
+                if (!voices.length) return null;
+                const prefix = state.lang === "hi" ? "hi" : "en";
+                const matches = voices.filter((v) => v.lang.toLowerCase().startsWith(prefix));
+                return (state.lang === "en" && matches.find((v) => v.lang.toLowerCase() === "en-in")) || matches[0] || null;
+            }
+
+            function highlightStep(stepIndex) {
+                state.activeStep = stepIndex;
+                document.querySelectorAll("#detail li").forEach((el, idx) => {
+                    el.classList.toggle("now", idx === stepIndex);
+                });
+            }
+
+            function stopSpeech() {
+                state.token++;
+                if (synth) {
+                    try { synth.cancel(); } catch { /* ignore */ }
+                }
+                document.body.classList.remove("is-speaking");
+                $("capText").textContent = UI[state.lang].idle;
+                highlightStep(-1);
+            }
+
+            function speakSequence(items, { saveAsLast = true } = {}) {
+                if (!items || !items.length) return;
+                if (saveAsLast) state.lastPayload = items;
+                stopSpeech();
+                const runId = state.token;
+
+                if (!synth) {
+                    $("capText").textContent = items[0].text;
+                    return;
+                }
+
+                const finish = () => {
+                    if (runId !== state.token) return;
+                    document.body.classList.remove("is-speaking");
+                    $("capText").textContent = UI[state.lang].idle;
+                    highlightStep(-1);
+                };
+
+                const advance = (index, delayMs) => {
+                    if (runId !== state.token) return;
+                    setTimeout(() => {
+                        if (runId !== state.token) return;
+                        playAt(index + 1);
+                    }, delayMs);
+                };
+
+                const playAt = (index) => {
+                    if (runId !== state.token) return;
+                    if (index >= items.length) {
+                        finish();
+                        return;
+                    }
+
+                    const entry = items[index];
+                    const pauseMs = typeof entry.pauseAfterMs === "number" ? entry.pauseAfterMs : 140;
+                    const utter = new SpeechSynthesisUtterance(entry.text);
+                    utter.lang = LOCALE[state.lang];
+                    utter.rate = 0.85;
+                    const voice = pickVoice();
+                    if (voice) utter.voice = voice;
+
+                    utter.onstart = () => {
+                        if (runId !== state.token) return;
+                        pendingAutoPlay = false;
+                        document.body.classList.add("is-speaking");
+                        $("capText").textContent = entry.text;
+                        highlightStep(typeof entry.stepIndex === "number" ? entry.stepIndex : -1);
+                    };
+
+                    utter.onend = () => advance(index, pauseMs);
+                    utter.onerror = () => advance(index, pauseMs);
+
+                    try {
+                        synth.speak(utter);
+                    } catch {
+                        advance(index, pauseMs);
+                    }
+                };
+
+                playAt(0);
+            }
+
+            function buildOverviewSequence() {
+                const items = [{ text: UI[state.lang].introPrompt, stepIndex: -1 }];
+                TOPICS.forEach((topic, idx) => {
+                    items.push({
+                        text: UI[state.lang].optionPrefix(idx + 1, tr(topic.t)),
+                        stepIndex: -1
+                    });
+                });
+                return items;
+            }
+
+            function buildSequenceForTopic(topic) {
+                const heading = tr(topic.t);
+                const seq = [{ text: `${heading}.`, stepIndex: -1, pauseAfterMs: 260 }];
+
+                topic.lines.forEach((line, idx) => {
+                    const stepText = tr(line);
+                    const numText = state.lang === "hi" ? `${idx + 1}।` : `${idx + 1}.`;
+
+                    // 1st utterance: just the number + pause
+                    seq.push({
+                        text: numText,
+                        stepIndex: idx,
+                        pauseAfterMs: 240
+                    });
+
+                    // 2nd utterance: the step instruction itself
+                    seq.push({
+                        text: stepText,
+                        stepIndex: idx,
+                        pauseAfterMs: 220
+                    });
+                });
+
+                return seq;
+            }
+
+            function renderTopics() {
+                $("topics").innerHTML = TOPICS.map((topic, idx) => {
+                    const isOn = idx === state.selectedIdx;
+                    return `
+                        <button type="button"
+                            class="topic ${isOn ? "on spot" : ""}"
+                            role="tab"
+                            aria-selected="${isOn}"
+                            data-idx="${idx}">
+                            <span class="num">${idx + 1}</span>
+                            <span class="t-label">${tr(topic.t)}</span>
+                        </button>
+                    `;
+                }).join("");
+
+                $("topics").querySelectorAll(".topic").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        userInteracted = true;
+                        pendingAutoPlay = false;
+                        const idx = Number(btn.dataset.idx);
+                        selectTopic(idx, true);
+                    });
+                });
+            }
+
+            function renderDetail() {
+                const topic = TOPICS[state.selectedIdx] || TOPICS[0];
+                const heading = tr(topic.t);
+                $("detail").innerHTML = `
+                    <div class="detail-top">
+                        <h2>${heading}</h2>
+                        <span class="badge-step">${UI[state.lang].stepsCount(topic.lines.length)}</span>
+                    </div>
+                    <ol>
+                        ${topic.lines.map((line, idx) => `
+                            <li class="${idx === state.activeStep ? "now" : ""}">
+                                <b>${idx + 1}</b>
+                                <span>${tr(line)}</span>
+                            </li>
+                        `).join("")}
+                    </ol>
+                `;
+            }
+
+            function selectTopic(idx, shouldSpeak) {
+                const total = TOPICS.length;
+                state.selectedIdx = ((idx % total) + total) % total;
+                renderTopics();
+                renderDetail();
+                if (shouldSpeak) {
+                    speakSequence(buildSequenceForTopic(TOPICS[state.selectedIdx]), { saveAsLast: true });
+                }
+            }
+
+            function applyChrome() {
+                document.documentElement.lang = state.lang;
+                $("pageTitle").textContent = state.lang === "hi" ? "मदद और जानकारी" : "Help & Guide";
+                document.title = `${$("pageTitle").textContent} | Smart Bank Kiosk`;
+                document.querySelectorAll("[data-ui]").forEach((el) => {
+                    const key = el.dataset.ui;
+                    if (typeof UI[state.lang][key] === "string") {
+                        el.textContent = UI[state.lang][key];
+                    }
+                });
+                if (!document.body.classList.contains("is-speaking")) {
+                    $("capText").textContent = UI[state.lang].idle;
+                }
+            }
+
+            function setLanguage(nextLang) {
+                if (state.lang === nextLang) return;
+                state.lang = nextLang;
+                ls.set("kioskLang", nextLang);
+                stopSpeech();
+                applyChrome();
+                renderTopics();
+                renderDetail();
+                speakSequence(buildOverviewSequence(), { saveAsLast: true });
+            }
+
+            $("langEn").addEventListener("change", () => { if ($("langEn").checked) setLanguage("en"); });
+            $("langHi").addEventListener("change", () => { if ($("langHi").checked) setLanguage("hi"); });
+            $("hearBtn").addEventListener("click", () => {
+                userInteracted = true;
+                pendingAutoPlay = false;
+                if (state.lastPayload) {
+                    speakSequence(state.lastPayload, { saveAsLast: true });
+                } else {
+                    speakSequence(buildOverviewSequence(), { saveAsLast: true });
+                }
+            });
+            $("prevBtn").addEventListener("click", () => {
+                userInteracted = true;
+                pendingAutoPlay = false;
+                selectTopic(state.selectedIdx - 1, true);
+            });
+            $("nextBtn").addEventListener("click", () => {
+                userInteracted = true;
+                pendingAutoPlay = false;
+                selectTopic(state.selectedIdx + 1, true);
+            });
+
+            let idleTimer = null;
+            const armIdle = () => {
+                clearTimeout(idleTimer);
+                idleTimer = setTimeout(() => {
+                    speakSequence([{ text: UI[state.lang].bye, stepIndex: -1 }], { saveAsLast: false });
+                    setTimeout(() => { window.location.href = "index.html"; }, 3200);
+                }, 90000);
+            };
+
+            document.addEventListener("pointerdown", (e) => {
+                armIdle();
+                if (!userInteracted) {
+                    userInteracted = true;
+                    if (pendingAutoPlay && !e.target.closest(".topic, #hearBtn, #prevBtn, #nextBtn")) {
+                        pendingAutoPlay = false;
+                        speakSequence(buildOverviewSequence(), { saveAsLast: true });
+                    }
+                }
+            }, true);
+            document.addEventListener("keydown", armIdle, true);
+            window.addEventListener("pagehide", stopSpeech);
+
+            $(state.lang === "hi" ? "langHi" : "langEn").checked = true;
+            applyChrome();
+            renderTopics();
+            renderDetail();
+            $("capText").textContent = UI[state.lang].idle;
+            armIdle();
+
+            // Attempt immediate speech on load; if Chrome/Edge blocks autoplay until a gesture,
+            // the first touch anywhere on the page triggers it right away.
+            const overviewSeq = buildOverviewSequence();
+            state.lastPayload = overviewSeq;
+            setTimeout(() => {
+                if (pendingAutoPlay) {
+                    speakSequence(overviewSeq, { saveAsLast: true });
+                }
+            }, 180);
+        })();
+    </script>
+</body>
+
+</html>

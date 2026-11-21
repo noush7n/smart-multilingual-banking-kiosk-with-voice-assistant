@@ -1,12 +1,19 @@
-"""Every API answer has the same shape, so the frontend code stays simple."""
+"""Standard JSON replies. We return codes and data, never Hindi/English sentences."""
 from flask import jsonify
 
 
-def success(data=None, status=200):
-    return jsonify(success=True, data=data), status
+class ApiError(Exception):
+    """Raise this anywhere; the app turns it into {"error": code} with a status."""
+
+    def __init__(self, code, status=422):
+        super().__init__(code)
+        self.code = code
+        self.status = status
 
 
-def error(code, status=400, **extra):
-    # 'code' is a short message code such as PIN_INCORRECT.
-    # The frontend turns it into English or Hindi text.
-    return jsonify(success=False, code=code, **extra), status
+def ok(data=None, status=200):
+    return jsonify(data if data is not None else {"status": "ok"}), status
+
+
+def error(code, status):
+    return jsonify({"error": code}), status
