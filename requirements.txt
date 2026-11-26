@@ -16,4 +16,5 @@ Pygments==2.21.0
 pytesseract==0.3.13
 pytest==9.2.0
 Werkzeug==3.1.9
-gunicorn>=22.0.0gunicorn
+gunicorn>=22.0.0
+waitress
