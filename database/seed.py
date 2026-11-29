@@ -73,11 +73,13 @@ def build_database(db_path=DEFAULT_DB):
         running_paise = starting_paise
         with open(CSV_PATH, newline="", encoding="utf-8") as f:
             for idx, row in enumerate(csv.DictReader(f), start=1):
-                txn_type = row["type"].strip().upper()
                 amount_paise = round(float(row["amount"]) * 100)
-                if txn_type == "CREDIT":
+                raw_type = row["type"].strip().upper()
+                if raw_type in ("CR", "CREDIT"):
+                    txn_type = "CREDIT"
                     running_paise += amount_paise
-                elif txn_type == "DEBIT":
+                elif raw_type in ("DR", "DEBIT"):
+                    txn_type = "DEBIT"
                     running_paise -= amount_paise
                 else:
                     raise ValueError(f"Unsupported transaction type: {row['type']}")
