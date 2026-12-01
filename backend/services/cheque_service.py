@@ -7,8 +7,12 @@ from backend.utils.money import parse_amount
 from backend.utils.responses import ApiError
 
 
+def _clean_account_no(value) -> str:
+    return re.sub(r"\D", "", str(value or "")).strip()
+
+
 def _resolve_account(db, data):
-    acct_no = re.sub(r"\D", "", str(data.get("account_number") or ""))
+    acct_no = _clean_account_no(data.get("account_number") or data.get("account_no"))
     if acct_no:
         try:
             row = db.execute(
@@ -48,7 +52,11 @@ def deposit_cheque(db, data):
     if raw_date:
         try:
             d = datetime.strptime(raw_date[:10], "%Y-%m-%d").date()
-            txn_ts = now.strftime("%Y-%m-%d %H:%M:%S") if d == now.date() else f"{d.isoformat()} {now.strftime('%H:%M:%S')}"
+            txn_ts = (
+                now.strftime("%Y-%m-%d %H:%M:%S")
+                if d == now.date()
+                else f"{d.isoformat()} {now.strftime('%H:%M:%S')}"
+            )
         except ValueError:
             raise ApiError("invalid_date", 422)
     else:
@@ -64,6 +72,18 @@ def deposit_cheque(db, data):
     reference_no = f"CHQ-{now:%Y%m%d}-{cheque_no}"
 
     try:
+        db.execute(
+            """
+            INSERT INTO cheque_deposits (account_id, cheque_no, amount, cheque_date, status)
+            VALUES (?, ?, ?, ?, 'pending')
+            """,
+            (
+                account_id,
+                cheque_no,
+                round(amount_paise / 100, 2),
+                txn_ts[:10],
+            ),
+        )
         db.execute(
             "UPDATE accounts SET balance_paise = ? WHERE id = ?",
             (new_paise, account_id),

@@ -10,7 +10,7 @@ SAMPLE_DATA_DIR = BASE_DIR / "sample_data"
 UPLOAD_DIR = BASE_DIR / "uploads"
 
 # The kiosk has no login. It always serves this one demo account.
-DEFAULT_ACCOUNT_NUMBER = "123456784821"
+DEFAULT_ACCOUNT_NUMBER = "301245670022"
 
 # Printer simulation (no real hardware yet)
 PRINT_DELAY_SECONDS = 1.5

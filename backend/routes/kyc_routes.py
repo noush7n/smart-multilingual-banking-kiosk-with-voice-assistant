@@ -1,6 +1,6 @@
 from datetime import date
 import re
-from flask import Blueprint, current_app, request
+from flask import Blueprint, request
 from backend.db import get_db
 from backend.services.account_service import get_default_account
 from backend.utils.responses import ApiError, ok
@@ -20,7 +20,6 @@ def kyc_scan():
 
 
 @bp.post("/kyc/verify")
-@bp.post("/api/kyc/verify")
 def kyc_verify():
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):

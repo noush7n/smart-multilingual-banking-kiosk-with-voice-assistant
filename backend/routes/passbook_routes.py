@@ -1,4 +1,5 @@
 from html import escape
+import re
 from flask import Blueprint, Response, jsonify, request
 from backend.db import get_db
 
@@ -6,14 +7,16 @@ from backend.db import get_db
 bp = Blueprint("passbook", __name__)
 
 
+def _clean_account_no(value) -> str:
+    return re.sub(r"\D", "", str(value or "")).strip()
+
+
 @bp.post("/passbook/print")
 def print_passbook():
     _doc = request.files.get("document")
-    account_no = (
-        request.form.get("account_no")
-        or (request.get_json(silent=True) or {}).get("account_no")
-        or ""
-    ).strip()
+    json_body = request.get_json(silent=True) or {}
+    raw_account_no = request.form.get("account_no") or json_body.get("account_no") or ""
+    account_no = _clean_account_no(raw_account_no)
 
     if not account_no:
         return jsonify({"status": "error", "message": "Account number is required"}), 400
@@ -96,11 +99,12 @@ def print_passbook():
             for r in tx_rows
         ],
     })
-    
+
+
 @bp.post("/passbook/download")
 def download_passbook():
     data = request.get_json(silent=True) or {}
-    account_no = str(data.get("account_no") or "").strip()
+    account_no = _clean_account_no(data.get("account_no"))
     source_file = str(data.get("source_file") or "").strip()
 
     if not account_no:

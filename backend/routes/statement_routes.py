@@ -1,13 +1,18 @@
 from html import escape
+import re
 from flask import Blueprint, Response, jsonify, request
 from backend.db import get_db
 
 bp = Blueprint("statement", __name__)
 
 
+def _clean_account_no(value) -> str:
+    return re.sub(r"\D", "", str(value or "")).strip()
+
+
 @bp.get("/statement")
 def get_statement():
-    account_no = (request.args.get("account_no") or "").strip()
+    account_no = _clean_account_no(request.args.get("account_no"))
     if not account_no:
         return jsonify({"status": "error", "message": "Account number is required"}), 400
 
@@ -58,7 +63,7 @@ def get_statement():
 @bp.post("/statement/print")
 def print_statement():
     payload = request.get_json(silent=True) or {}
-    account_no = str(payload.get("account_no") or "").strip()
+    account_no = _clean_account_no(payload.get("account_no"))
     if not account_no:
         return jsonify({"status": "error", "message": "Account number is required"}), 400
 
@@ -78,7 +83,7 @@ def print_statement():
 @bp.post("/statement/receipt")
 def download_statement_receipt():
     payload = request.get_json(silent=True) or {}
-    account_no = str(payload.get("account_no") or "").strip()
+    account_no = _clean_account_no(payload.get("account_no"))
     if not account_no:
         return jsonify({"status": "error", "message": "Account number is required"}), 400
 

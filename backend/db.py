@@ -4,7 +4,7 @@ from pathlib import Path
 
 from flask import current_app, g
 
-from database.seed import build_database
+from database import init_db
 
 
 def get_db():
@@ -26,4 +26,4 @@ def init_app(app):
     app.teardown_appcontext(close_db)
     # First run: create the database file and fill it with demo data.
     if not Path(app.config["DATABASE"]).exists():
-        build_database(app.config["DATABASE"])
+        init_db.main()

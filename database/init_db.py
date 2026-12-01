@@ -162,44 +162,42 @@ def main():
     now = datetime.now()
     counter = 0
 
-     for acc in ACCOUNTS:
+    for acc in ACCOUNTS:
+        branch_details = BRANCHES[acc["branch"]]
 
-    # Get the correct branch details for this account
-    branch_details = BRANCHES[acc["branch"]]
-
-    cur = db.execute(
-        """
-        INSERT INTO accounts (
-            account_number,
-            holder_name,
-            account_type,
-            ifsc_code,
-            branch_name,
-            opened_on,
-            mobile_number,
-            nominee_name,
-            kyc_status,
-            kyc_updated_on,
-            pin_hash
+        cur = db.execute(
+            """
+            INSERT INTO accounts (
+                account_number,
+                holder_name,
+                type,
+                ifsc_code,
+                branch_name,
+                opened_on,
+                mobile_number,
+                nominee_name,
+                kyc_status,
+                kyc_updated_on,
+                pin_hash
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                acc["number"],
+                acc["name"],
+                acc["type"],
+                branch_details["ifsc"],
+                branch_details["branch_name"],
+                acc["opened"],
+                acc["mobile"],
+                acc["nominee"],
+                acc["kyc"],
+                acc["kyc_on"],
+                generate_password_hash(acc["pin"]),
+            ),
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            acc["number"],
-            acc["name"],
-            acc["type"],
-            branch_details["ifsc"],
-            branch_details["branch_name"],
-            acc["opened"],
-            acc["mobile"],
-            acc["nominee"],
-            acc["kyc"],
-            acc["kyc_on"],
-            generate_password_hash(acc["pin"])
-        )
-    )
 
-    account_id = cur.lastrowid
+        account_id = cur.lastrowid
         balance = OPENING_BALANCE
         txn_ids = []
 
